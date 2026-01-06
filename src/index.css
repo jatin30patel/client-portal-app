@@ -1,0 +1,26 @@
+@import "tailwindcss";
+/* Apply to the whole document */
+html, body {
+  @apply transition-colors duration-500;
+}
+
+/* Optional: Smooth transition for all elements */
+* {
+  transition-property: background-color, border-color, color, fill, stroke;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 300ms;
+}
+
+@layer base {
+  /* This forces all headings to respect the dark mode class */
+  .dark h1, .dark h2, .dark h3 {
+    color: #ffffff !important;
+  }
+  
+  /* Optional: Ensure the body background also switches if themeClass fails */
+  .dark body {
+    background-color: #0f172a; /* slate-900 */
+    color: #f8fafc; /* slate-50 */
+  }
+
+}

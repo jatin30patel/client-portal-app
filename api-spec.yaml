@@ -1,0 +1,251 @@
+openapi: 3.0.1
+info:
+  title: Fixed Diposite Journey
+  description: Fixed Deposite API
+  version: 1.0.0
+  contact:
+    name: Jatin Patel
+    email: jatinpateldspace@gmail.com
+servers:
+  - url: http://localhost:8080
+    description: Local development server
+
+paths:
+  /client-api/v1/banks/fixed-deposits:
+    get:
+      tags:
+        - FD
+      summary: FD Management API
+      description: This API is used retrieve fixed deposits
+      operationId: getFixedDiposits
+      responses:
+        '200':
+          content: 
+            "application/json":
+              schema: 
+                $ref: '#/components/schemas/FixedDepositResponse'
+          description: Reminder created successfully.
+        '404':
+          $ref: '#/responses/404NotFound'
+        '500':
+          $ref: '#/responses/500InternalServerError'
+  /client-api/v1/pan:
+    post:
+      tags:
+        - PAN Management
+      summary: PAN Management API
+      description: This API is used retrieve PAN details by PAN number
+      operationId: retrievePanDetails
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                panNumber:
+                  type: string
+                  example: "ABCDE1234F"
+      responses:
+        '200':
+          content: 
+            "application/json":
+              schema: 
+                $ref: '#/components/schemas/PanResponse'
+          description: Reminder created successfully.
+        '400':
+          $ref: '#/responses/400BadRequest'
+        '404':
+          $ref: '#/responses/404NotFound'
+        '500':
+          $ref: '#/responses/500InternalServerError'
+
+responses:
+  400BadRequest:
+    description: Bad request
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  401Unauthorized:
+    description: Unauthorized access
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  403Forbidden:
+    description: Forbidden access
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  404NotFound:
+    description: Resource not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  500InternalServerError:
+    description: Internal server error
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  501NotImplemented:
+    description: Not implemented
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  502BadGateway:
+    description: Bad gateway
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  503ServiceUnavailable:
+    description: Service unavailable
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'
+  504GatewayTimeout:
+    description: Gateway timeout
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ApiErrorResponse'                
+
+components:
+  schemas:
+    ApiErrorResponse:
+      type: array
+      items:
+        $ref: '#/components/schemas/ApiError'
+    ApiError:
+      type: object
+      properties:
+        message:
+          type: string
+          example: "An unexpected error occurred."
+        code:
+          type: string
+          example: "NOT_FOUND"
+        details:
+          type: string
+          example: "Detailed error information for debugging."
+    InterestMode:
+      type: string
+      default: CUMULATIVE
+      enum:
+        - SIMPLE
+        - COMPOUND
+        - CUMULATIVE
+      example: COMPOUND
+    Tenure:
+      type: object
+      properties:
+        years:
+          type: integer
+          example: 7
+        months:
+          type: integer
+          example: 5
+          minimum: 0
+          maximum: 11
+        days: 
+          type: integer
+          example: 15
+          minimum: 0
+          maximum: 31
+    InterestDetail:
+      type: object
+      properties: 
+        rate:
+          type: number
+          minimum: 0.1
+          maximum: 100
+          example: "8.5"
+          format: float
+        interestMode:
+          $ref: '#/components/schemas/InterestMode'
+        tenure:
+          $ref: '#/components/schemas/Tenure'
+    Deposite:
+      type: object
+      properties: 
+        id:
+          type: string
+          format: uuid
+          example: "d290f1ee-6c54-4b01-90e6-d701748f0851"
+        ratings:
+          type: string
+          example: Rating A+
+        noramlInterest:
+          $ref: '#/components/schemas/InterestDetail'
+        seniorCitizenInterest:
+          $ref: '#/components/schemas/InterestDetail'
+    BankDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          example: "f247799c-6bff-494c-8a87-1def48a7f7df"
+        bankName:
+          type: string
+          example: Suryoday SF bankName
+        assestUrl:
+          type: string
+          example: "/logo.png"
+        address:
+          type: string
+          example: "HQ"
+        isPartnerBank:
+          type: boolean
+          example: true
+    BankDeposits:
+      allOf:
+        - $ref: '#/components/schemas/BankDetail'
+        - type: object
+          properties:
+            deposits:
+              type: array
+              items:
+                $ref: '#/components/schemas/Deposite'
+        
+    FixedDepositResponse:
+      type: array
+      items:
+        $ref: '#/components/schemas/BankDeposits'
+    PanStatus:
+      type: string
+      default: Active
+      enum:
+        - Active
+        - Inactive
+        - Suspended
+      example: Active    
+    PanResponse:
+      type: object
+      properties:
+        panNumber:
+          type: string
+          example: "ABCDE1234F"
+        fullName:
+          type: string
+          example: "Jatin Patel"
+        dateOfBirth:
+          type: string
+          format: date
+          example: "1990-01-15"
+        fatherName:
+          type: string
+          example: "Mr. Patel"
+        status:
+          $ref: '#/components/schemas/PanStatus'
+        lastUpdated:
+          type: string
+          format: date-time
+          example: "2023-10-01T12:34:56Z"
+        
